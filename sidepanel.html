@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="default">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promaxx3</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-brand">
+        <img src="icon.png" alt="Promaxx3">
+        <div style="display:flex;flex-direction:column;gap:1px;line-height:1">
+          <span class="header-title">Promaxx<span>3</span></span>
+          <span id="planChip"
+            style="display:none;font-size:9px;color:var(--muted);letter-spacing:.4px;display:flex;align-items:center;gap:4px">
+            <span id="planName"></span><span id="planExpiry" style="margin-left:3px"></span>
+            <button id="btnLogout" title="Desvincular este dispositivo" style="
+              background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);
+              cursor:pointer;padding:1px 5px;border-radius:4px;
+              font-size:9px;color:rgba(239,68,68,0.7);
+              font-family:var(--font);letter-spacing:.3px;
+              transition:all .15s;
+            " onmouseenter="this.style.background='rgba(239,68,68,0.18)';this.style.color='#ef4444';this.style.borderColor='rgba(239,68,68,0.5)'"
+              onmouseleave="this.style.background='rgba(239,68,68,0.08)';this.style.color='rgba(239,68,68,0.7)';this.style.borderColor='rgba(239,68,68,0.25)'">sair</button>
+          </span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-dot" id="statusDot" title="Desconectado"></div>
+        <button class="btn-icon" id="overlayBtn" title="Modo responsivo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="13" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+            <rect x="14" y="8" width="6" height="8" rx="1" fill="currentColor" stroke="none" opacity="0.4"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="settingsBtn" title="Configurações">
+          <i class="fas fa-gear"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Info bar -->
+    <div class="info-bar" style="display:none!important">
+      <div class="info-chip" id="tokenChip">
+        <div class="dot" id="tokenDot"></div>
+        <span>Token: </span>
+        <code id="tokenVal">—</code>
+      </div>
+      <div class="info-chip" id="projectChip">
+        <div class="dot" id="projectDot"></div>
+        <span id="projectVal" style="font-size:10px;color:var(--accent2);font-family:monospace">-</span>
+      </div>
+    </div>
+
+
+    <!-- Seeds (hidden, mantém IDs no DOM para o JS) -->
+    <div style="display:none">
+      <input type="checkbox" id="chkUmsg" checked>
+      <input type="checkbox" id="chkErr" checked>
+      <input type="checkbox" id="chkAimsg" checked>
+      <button id="saveSeedsBtn"></button>
+      <button id="restoreSeedsBtn"></button>
+    </div>
+
+
+    <!-- Chat Pane -->
+    <div class="pane active" id="pane-chat">
+
+      <!-- Questions banner (oculto até detectar) -->
+      <div class="questions-banner" id="questionsBanner" style="display:none">
+        <div class="questions-header">
+          <i class="fas fa-circle-question"></i>
+          <span>Questions detectadas</span>
+          <button class="questions-dismiss" id="questionsDismiss" title="Ignorar"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="questions-list" id="questionsList"></div>
+        <div class="questions-actions">
+          <button class="btn-q-auto" id="btnAnswerAuto" title="Responde com a primeira opção de cada pergunta">
+            <i class="fas fa-bolt"></i> Auto (1ª opção)
+          </button>
+          <button class="btn-q-send" id="btnAnswerSend">
+            <i class="fas fa-paper-plane"></i> Enviar respostas
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-area" id="chatArea">
+        <div class="msg system">
+          Abra um projeto no <strong>Lovable.dev</strong> e depois envie sua mensagem.
+        </div>
+      </div>
+      <div class="input-area">
+        <!-- Barra de ações acima do textarea -->
+        <div class="action-top-bar">
+
+
+          <button class="action-btn ab-project" id="btnCreateProject" title="Novo Projeto">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              <line x1="12" y1="11" x2="12" y2="17" />
+              <line x1="9" y1="14" x2="15" y2="14" />
+            </svg>
+            <span class="btn-label">Novo Projeto</span>
+          </button>
+          <button class="action-btn ab-cloud" id="btnCloud" title="Lovable Cloud">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+            </svg>
+            <span class="btn-label">Cloud</span>
+          </button>
+          <button class="action-btn ab-watermark" id="btnWatermark" title="Remover marca d'água">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M12 2c-3.87 0-7 3.13-7 7 0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            <span class="btn-label">Marca d'água</span>
+          </button>
+          <button class="action-btn ab-checkpoint" id="btnCheckpoint" title="Salvar checkpoint">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+              <line x1="4" y1="22" x2="4" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span class="btn-label">Checkpoint</span>
+          </button>
+          <button class="action-btn ab-warmup" id="resetSeedsBtn" title="Aquecer I.A.">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2C9.5 6 7 8 7 12a5 5 0 0 0 10 0c0-4-2.5-6-5-10zm0 15a3 3 0 0 1-3-3c0-2 1.5-3.5 3-5 1.5 1.5 3 3 3 5a3 3 0 0 1-3 3z" />
+            </svg>
+            <span class="btn-label">Aquecer I.A.</span>
+          </button>
+
+          <!-- Projeto dropdown inline -->
+          <div style="margin-left:auto;display:flex;align-items:center;gap:3px;flex-shrink:0">
+            <select id="projectSelect" title="Selecionar projeto"
+              style="background:var(--bg3);color:var(--accent2);border:1px solid var(--border);border-radius:6px;font-size:10px;padding:3px 5px;max-width:130px;cursor:pointer;outline:none;font-family:var(--font)">
+              <option value="">-- projeto --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="attach-preview" id="attachPreview"></div>
+        <div class="input-card">
+          <textarea id="msgInput" placeholder="Digite seu prompt para o Lovable..." rows="2"></textarea>
+          <div class="input-row">
+            <button class="action-btn ab-attach" id="btnAttach" title="Anexar arquivo">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+              <span class="btn-label">Anexar</span>
+            </button>
+            <button class="action-btn ab-clear" id="clearChatBtn" title="Limpar chat">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4h6v2" />
+              </svg>
+              <span class="btn-label">Limpar</span>
+            </button>
+            <button class="action-btn ab-deploy" id="btnDeploy" title="Publicar projeto"
+              style="display:flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;white-space:nowrap;width:auto;flex-shrink:0">
+              Publicar
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+            </button>
+            <input type="file" id="fileInput" multiple hidden>
+            <button class="btn-send" id="sendBtn" title="Enviar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+  </div><!-- .app -->
+
+  <!-- Modal: Checkpoint -->
+  <div class="modal-overlay" id="modalCheckpoint">
+    <div class="modal-box">
+      <div class="modal-header">
+        <i class="fas fa-flag" style="color:var(--yellow)"></i>
+        <span>Salvar Checkpoint</span>
+        <button class="modal-close" id="checkpointCloseBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Nome do Salvamento</label>
+        <input id="checkpointMsgInput" class="modal-input" type="text" placeholder="feat: minha alteração"
+          maxlength="80" autofocus>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn-cancel" id="checkpointCancelBtn">Cancelar</button>
+        <button class="modal-btn-confirm" id="checkpointConfirmBtn"
+          style="background:linear-gradient(135deg,var(--yellow),#d97706)">
+          <i class="fas fa-check"></i> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal: Novo Projeto -->
+  <div class="modal-overlay" id="modalNewProject">
+    <div class="modal-box">
+      <div class="modal-header">
+        <i class="fas fa-folder-plus"></i>
+        <span>Novo Projeto</span>
+        <button class="modal-close" id="modalCloseBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Nome do projeto</label>
+        <input id="modalProjectName" class="modal-input" type="text" placeholder="Meu Projeto Incrível" maxlength="60"
+          autofocus>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn-cancel" id="modalCancelBtn">Cancelar</button>
+        <button class="modal-btn-confirm" id="modalConfirmBtn"><i class="fas fa-check"></i> Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel de Configurações -->
+  <div class="settings-overlay" id="settingsOverlay"></div>
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <i class="fas fa-gear"></i>
+      <span>Configurações</span>
+      <button class="modal-close" id="settingsCloseBtn"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="settings-body">
+      <span class="settings-section-label">Aparência</span>
+      <span class="theme-picker-label" style="margin-bottom:2px">Tema de cores</span>
+      <div class="theme-picker">
+        <div class="theme-option active" id="themeDefault" data-theme-value="default" title="Tema Padrão">
+          <div class="theme-swatch">
+            <div class="theme-swatch-block" style="background:#0f1117"></div>
+            <div class="theme-swatch-block" style="background:#6c63ff"></div>
+            <div class="theme-swatch-block" style="background:#22c55e"></div>
+            <div class="theme-swatch-block" style="background:#8b83ff"></div>
+          </div>
+          <span class="theme-name">Padrão</span>
+          <span class="theme-check"><i class="fas fa-check"></i></span>
+        </div>
+        <div class="theme-option" id="themeGray" data-theme-value="gray" title="Tema Cinza">
+          <div class="theme-swatch">
+            <div class="theme-swatch-block" style="background:#111111"></div>
+            <div class="theme-swatch-block" style="background:#888888"></div>
+            <div class="theme-swatch-block" style="background:#6aaa6a"></div>
+            <div class="theme-swatch-block" style="background:#aaaaaa"></div>
+          </div>
+          <span class="theme-name">Cinza</span>
+          <span class="theme-check"><i class="fas fa-check"></i></span>
+        </div>
+        <div class="theme-option" id="themeMatrix" data-theme-value="matrix" title="Tema Matrix">
+          <div class="theme-swatch">
+            <div class="theme-swatch-block" style="background:#000000"></div>
+            <div class="theme-swatch-block" style="background:#00ff41"></div>
+            <div class="theme-swatch-block" style="background:#39ff14"></div>
+            <div class="theme-swatch-block" style="background:#071007"></div>
+          </div>
+          <span class="theme-name">Matrix</span>
+          <span class="theme-check"><i class="fas fa-check"></i></span>
+        </div>
+        <div class="theme-option" id="themeMilitar" data-theme-value="militar" title="Tema Militar">
+          <div class="theme-swatch">
+            <div class="theme-swatch-block" style="background:#1c1f24"></div>
+            <div class="theme-swatch-block" style="background:#4c794d"></div>
+            <div class="theme-swatch-block" style="background:#e2d899"></div>
+            <div class="theme-swatch-block" style="background:#675543"></div>
+          </div>
+          <span class="theme-name">Militar</span>
+          <span class="theme-check"><i class="fas fa-check"></i></span>
+        </div>
+        <div class="theme-option" id="themeClaro" data-theme-value="claro" title="Tema Claro">
+          <div class="theme-swatch">
+            <div class="theme-swatch-block" style="background:#f5f6fb"></div>
+            <div class="theme-swatch-block" style="background:#4f63e8"></div>
+            <div class="theme-swatch-block" style="background:#166534"></div>
+            <div class="theme-swatch-block" style="background:#ffffff;border:1px solid #d4d7e8"></div>
+          </div>
+          <span class="theme-name">Claro</span>
+          <span class="theme-check"><i class="fas fa-check"></i></span>
+        </div>
+      </div>
+
+
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ── LICENSE GATE OVERLAY ───────────────────────────────── -->
+  <div class="license-gate" id="licenseGate">
+    <div class="license-gate-inner">
+      <div class="license-logo">
+        <img src="icon.png" alt="Promaxx3">
+        <span>Promaxx<strong>3</strong></span>
+      </div>
+      <div class="license-title">Ativar Licença</div>
+      <div class="license-desc">Insira sua chave de licença para continuar usando o Promaxx3.</div>
+
+      <div class="license-input-wrap">
+        <input id="licenseKeyInput" class="license-input" type="text" placeholder="PRMX-XXXX-XXXX-XXXX" maxlength="24"
+          autocomplete="off" spellcheck="false">
+        <div class="license-input-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path
+              d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+        </div>
+      </div>
+
+      <button class="license-btn" id="licenseActivateBtn">
+        <span id="licenseActivateBtnText">Ativar</span>
+        <span class="spinner" id="licenseSpinner" style="display:none"></span>
+      </button>
+
+      <div class="license-error" id="licenseError"></div>
+
+      <button class="license-btn license-btn-danger" id="btnUnlinkAll" style="display:none;margin-top:8px">
+        Desvincular todos os dispositivos
+      </button>
+
+      <div class="license-footer">
+        Não tem uma chave? Entre em contato com o suporte.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REVOKED / EXPIRED OVERLAY ─────────────────────────── -->
+  <div class="license-gate license-revoked-gate" id="licenseRevokedGate">
+    <div class="license-gate-inner">
+      <div class="license-revoked-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </svg>
+      </div>
+      <div class="license-title" id="licenseRevokedTitle">Licença Revogada</div>
+      <div class="license-desc" id="licenseRevokedDesc">Esta chave foi revogada. Entre em contato com o suporte.</div>
+      <button class="license-btn license-btn-secondary" id="licenseReactivateBtn">
+        Usar outra chave
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ── Theme system ──────────────────────────────────────────
+    (function () {
+      const THEME_KEY = 'uiTheme';
+      const html = document.documentElement;
+
+      function applyTheme(val) {
+        html.setAttribute('data-theme', val || 'default');
+        document.querySelectorAll('.theme-option').forEach(opt => {
+          opt.classList.toggle('active', opt.dataset.themeValue === (val || 'default'));
+        });
+        chrome.storage.local.set({ [THEME_KEY]: val || 'default' });
+      }
+
+      // Restaura tema salvo
+      chrome.storage.local.get(THEME_KEY, s => {
+        applyTheme(s[THEME_KEY] || 'default');
+      });
+
+      // Clique nos botões de tema
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.theme-option').forEach(opt => {
+          opt.addEventListener('click', () => applyTheme(opt.dataset.themeValue));
+        });
+
+        // Settings panel open/close
+        document.getElementById('settingsBtn')?.addEventListener('click', () => {
+          document.getElementById('settingsPanel')?.classList.toggle('open');
+          document.getElementById('settingsOverlay')?.classList.toggle('open');
+        });
+        document.getElementById('settingsCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('settingsPanel')?.classList.remove('open');
+          document.getElementById('settingsOverlay')?.classList.remove('open');
+        });
+        document.getElementById('settingsOverlay')?.addEventListener('click', () => {
+          document.getElementById('settingsPanel')?.classList.remove('open');
+          document.getElementById('settingsOverlay')?.classList.remove('open');
+        });
+      });
+    })();
+  </script>
+  <script src="sidepanel.js"></script>
+</body>
+
+</html>

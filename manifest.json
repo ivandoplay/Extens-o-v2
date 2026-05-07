@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Promaxx",
+  "version": "4.0",
+  "description": "Chat direto com IA do Lovable — sem billing",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "webRequest",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://*.lovable.dev/*",
+    "https://api.lovable.dev/*",
+    "https://firestore.googleapis.com/*",
+    "https://identitytoolkit.googleapis.com/*",
+    "https://securetoken.googleapis.com/*",
+    "https://storage.googleapis.com/*",
+    "http://localhost:3456/*",
+    "https://promaxx3-1.onrender.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.lovable.dev/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_icon": {
+      "128": "icon.png"
+    },
+    "default_title": "Promaxx3"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject_cloud.js",
+        "inject_token.js"
+      ],
+      "matches": [
+        "https://*.lovable.dev/*"
+      ]
+    }
+  ]
+}
